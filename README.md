@@ -9,9 +9,11 @@ A full-stack web application that compresses PDF files to reduce their file size
 ## 🚀 Features
 
 - **Drag & Drop Interface:** Clean, responsive UI built with Tailwind CSS.
+- **Batch Compression:** Upload and compress multiple PDF files at once. Results are downloaded as a ZIP file.
 - **Server-Side Compression:** Offloads heavy processing from the browser to the server.
-- **High Efficiency:** Uses Ghostscript (`/ebook` preset) to resample images and restructure binary streams.
+- **High Efficiency:** Uses Ghostscript to intelligently resample images and compress content while maintaining quality.
 - **Automatic Cleanup:** Temporary files are deleted immediately after processing to save server space.
+- **Size Reduction Display:** Shows original vs. compressed size and percentage reduction.
 
 ## 🛠 Tech Stack
 
@@ -34,6 +36,11 @@ Ensure you have Node.js (v18+) installed.
 - **macOS:** `brew install ghostscript`
 - **Windows:** `winget install Ghostscript.Ghostscript` (or download installer from official site).
 - **Linux (Debian/Ubuntu):** `sudo apt-get install ghostscript`
+
+### 3. Zip Utility (for batch downloads)
+
+- **macOS/Linux:** Built-in (no additional installation needed).
+- **Windows:** Built-in zip support via Node.js (no additional installation needed).
 
 ---
 
@@ -67,16 +74,17 @@ Ensure you have Node.js (v18+) installed.
 
 ## 🔧 How It Works
 
-1.  **Upload:** The user uploads a file via the frontend.
-2.  **Storage:** The API Route (`/api/compress`) saves the file temporarily to the system's `tmp` directory.
-3.  **Processing:** Node.js spawns a child process to run a Ghostscript command:
+1.  **Upload:** The user uploads one or more PDF files via the drag-and-drop interface.
+2.  **Queue:** Files are displayed in a list and can be removed before processing.
+3.  **Processing:** The API Route (`/api/compress`) compresses each file individually using Ghostscript with optimized settings:
     ```bash
-    gs -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook ...
+    gs -sDEVICE=pdfwrite -dPDFSETTINGS=/screen ...
     ```
     - `/screen` = 72 dpi (Low quality, smallest size)
     - `/ebook` = 150 dpi (Medium quality, best balance)
     - `/printer` = 300 dpi (High quality)
-4.  **Response:** The compressed file is read into a buffer, sent back to the client, and the temporary files are deleted.
+4.  **Packaging:** Multiple files are automatically zipped together for download.
+5.  **Response:** The compressed files are sent back to the client as a ZIP archive, and temporary files are deleted from the server.
 
 ---
 
